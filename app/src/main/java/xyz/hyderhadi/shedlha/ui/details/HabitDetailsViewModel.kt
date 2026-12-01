@@ -1,14 +1,10 @@
 package xyz.hyderhadi.shedlha.ui.details
 
-import android.R.attr.name
 import android.os.Build
-import android.util.Log.i
-import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -18,10 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import xyz.hyderhadi.shedlha.HabitApp
 import xyz.hyderhadi.shedlha.domain.model.Habit
@@ -29,9 +22,7 @@ import xyz.hyderhadi.shedlha.domain.model.HabitCompletionEntity
 import xyz.hyderhadi.shedlha.domain.model.HabitDetailsModel
 import xyz.hyderhadi.shedlha.domain.model.HabitScheduleEntity
 import xyz.hyderhadi.shedlha.domain.repository.HabitRepository
-import xyz.hyderhadi.shedlha.ui.home.components.currentDay
 import xyz.hyderhadi.shedlha.ui.util.HabitDetails
-import xyz.hyderhadi.shedlha.ui.viewModelFactory
 import java.time.LocalDate
 
 class HabitDetailsViewModel(

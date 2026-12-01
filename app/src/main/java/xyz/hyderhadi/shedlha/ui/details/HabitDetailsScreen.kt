@@ -20,11 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import xyz.hyderhadi.shedlha.HabitApp
-import xyz.hyderhadi.shedlha.domain.model.Habit
 import xyz.hyderhadi.shedlha.domain.model.HabitDetailsModel
-import xyz.hyderhadi.shedlha.domain.model.HabitScheduleEntity
-import xyz.hyderhadi.shedlha.domain.model.HabitWithSchedule
 import xyz.hyderhadi.shedlha.ui.details.components.HabitDeleteDialog
 import xyz.hyderhadi.shedlha.ui.details.components.HabitDetailsTopBar
 import xyz.hyderhadi.shedlha.ui.details.components.HabitEditDialog
@@ -33,9 +29,6 @@ import xyz.hyderhadi.shedlha.ui.details.components.HabitSummary
 import xyz.hyderhadi.shedlha.ui.details.components.MarkAsDoneButton
 import xyz.hyderhadi.shedlha.ui.details.components.ProgressSummaryCard
 import xyz.hyderhadi.shedlha.ui.details.components.RecentDaysSection
-import xyz.hyderhadi.shedlha.ui.home.HomeScreenViewModel
-import xyz.hyderhadi.shedlha.ui.viewModelFactory
-import java.time.LocalDate
 
 
 @RequiresApi(Build.VERSION_CODES.O)

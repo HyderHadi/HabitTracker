@@ -1,6 +1,5 @@
 package xyz.hyderhadi.shedlha.ui.details.components
 
-import android.R.attr.name
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
