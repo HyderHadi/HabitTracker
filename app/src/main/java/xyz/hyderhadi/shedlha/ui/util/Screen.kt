@@ -5,14 +5,27 @@ import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
+import kotlinx.serialization.Serializable
 
-sealed class Screen(
-    val route: String,
-    val icon: ImageVector?,
-    val label: String
+
+@Serializable
+data object HomeScreen
+
+@Serializable
+data object HabitsScreen
+
+@Serializable
+data object  SettingsScreen
+
+@Serializable
+data class HabitDetails(val habitId: Long)
+
+enum class Destinations(
+    val route: Any,
+    val label: String,
+    val icon: ImageVector
 ) {
-    object HomeScreen: Screen("home_screen", Icons.Default.Home, "Home")
-    object HabitsScreen: Screen("habits_screen", Icons.Default.Checklist, "Habits")
-    object HabitDetails: Screen("habit_details", null, "Habits Details")
-    object SettingsScreen: Screen("settings_screen", Icons.Default.Settings, "Settings")
+    HOMESCREEN(HomeScreen, "Home", Icons.Default.Home),
+    HABITSSCREEN(HabitsScreen, "Habits", Icons.Default.Checklist),
+    SETTINGSCREEN(SettingsScreen, "Settings", Icons.Default.Settings),
 }
