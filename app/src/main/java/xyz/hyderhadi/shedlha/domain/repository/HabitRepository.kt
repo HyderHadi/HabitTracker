@@ -2,21 +2,35 @@ package xyz.hyderhadi.shedlha.domain.repository
 
 import kotlinx.coroutines.flow.Flow
 import xyz.hyderhadi.shedlha.domain.model.Habit
-import xyz.hyderhadi.shedlha.domain.model.HabitSchedule
+import xyz.hyderhadi.shedlha.domain.model.HabitCompletionEntity
+import xyz.hyderhadi.shedlha.domain.model.HabitScheduleEntity
+import xyz.hyderhadi.shedlha.domain.model.HabitWithCompletionsAndSchedule
+import xyz.hyderhadi.shedlha.domain.model.HabitWithSchedule
 
 interface HabitRepository {
 
-    suspend fun saveHabit(habit: Habit): Long
+
+    suspend fun upsertHabit(habit: Habit): Long
 
     suspend fun deleteHabit(habit: Habit)
 
-    fun getAllHabitStream(): Flow<List<Habit>>
+    suspend fun deleteHabitCompletion(habitCompletionEntity: HabitCompletionEntity)
 
-    fun getHabitSchedule(habitId: Long): Flow<List<Int>>
+    fun getTodayHabits(day: Long): Flow<List<Habit>>
 
-    suspend fun addToHabitSchedule(habitSchedule: HabitSchedule)
+    fun getHabitsWithSchedule(): Flow<List<HabitWithSchedule>>
 
-    fun getTodayHabits(day: Int): Flow<List<Habit>>
+    fun getHabitWithCompletionAndSchedule(id: Long): Flow<HabitWithCompletionsAndSchedule>
 
-    suspend fun updateHabit(habit: Habit)
+    suspend fun getHabit(id: Long): Habit
+
+    suspend fun upsertHabitSchedule(habitScheduleEntity: HabitScheduleEntity)
+
+    suspend fun upsertHabitCompletion(habitCompletionEntity: HabitCompletionEntity)
+
+    fun getTodayCompletions(day: Long): Flow<List<HabitCompletionEntity>>
+
+    suspend fun getHabitCompletion(id: Long, day: Long): HabitCompletionEntity?
+
+    suspend fun deleteScheduleEntity(id: Long)
 }

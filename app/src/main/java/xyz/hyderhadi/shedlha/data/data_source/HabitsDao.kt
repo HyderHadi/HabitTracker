@@ -2,39 +2,64 @@ package xyz.hyderhadi.shedlha.data.data_source
 
 import androidx.room.Dao
 import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import androidx.room.Update
+import androidx.room.Transaction
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 import xyz.hyderhadi.shedlha.domain.model.Habit
-import xyz.hyderhadi.shedlha.domain.model.HabitSchedule
+import xyz.hyderhadi.shedlha.domain.model.HabitCompletionEntity
+import xyz.hyderhadi.shedlha.domain.model.HabitScheduleEntity
+import xyz.hyderhadi.shedlha.domain.model.HabitWithCompletionsAndSchedule
+import xyz.hyderhadi.shedlha.domain.model.HabitWithSchedule
 
 @Dao
 interface HabitsDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun saveHabit(habit: Habit): Long
+    @Upsert
+    suspend fun upsertHabit(habit: Habit): Long
+
+    @Upsert
+    suspend fun upsertHabitSchedule(habitScheduleEntity: HabitScheduleEntity)
+
+    @Upsert
+    suspend fun upsertHabitCompletion(habitCompletionEntity: HabitCompletionEntity)
 
     @Delete
     suspend fun deleteHabit(habit: Habit)
 
-    @Update
-    suspend fun updateHabit(habit: Habit)
-
-    @Query("SELECT * FROM habit")
-    fun getAllHabits(): Flow<List<Habit>>
+    @Delete
+    suspend fun deleteHabitCompletion(habitCompletionEntity: HabitCompletionEntity)
 
     @Query("""
-        SELECT dayOfWeek FROM habit_schedule INNER JOIN habit ON habit_schedule.habitId = habit.habitId WHERE habit.habitId = :habitId
+    SELECT
+        habits_table.id,
+        habits_table.habitName,
+        habits_table.habitTrigger,
+        habits_table.createdAt
+    FROM habits_table
+    INNER JOIN habit_schedule_entity
+        ON habits_table.id = habit_schedule_entity.habit_id
+    WHERE habit_schedule_entity.day_of_week = :day
     """)
-    fun getHabitSchedule(habitId: Long): Flow<List<Int>>
+    fun getTodayHabits(day: Long): Flow<List<Habit>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun addToHabitSchedule(habitSchedule: HabitSchedule)
+    @Transaction
+    @Query("SELECT * FROM habits_table")
+    fun getHabitsWithSchedule(): Flow<List<HabitWithSchedule>>
 
-    @Query("""
-        SELECT * FROM habit INNER JOIN habit_schedule ON habit.habitId = habit_schedule.habitId WHERE habit_schedule.dayOfWeek = :day
-    """)
-    fun getTodayHabits(day: Int): Flow<List<Habit>>
+    @Transaction
+    @Query("SELECT * FROM habits_table WHERE id = :id")
+    fun getHabitWithCompletionAndSchedule(id: Long): Flow<HabitWithCompletionsAndSchedule>
+
+    @Query("SELECT * FROM habits_table WHERE id = :id")
+    suspend fun getHabit(id: Long): Habit
+
+    @Query("SELECT * FROM habit_completion_entity WHERE completion_day = :day")
+    fun getTodayCompletions(day: Long): Flow<List<HabitCompletionEntity>>
+
+    @Query("SELECT * FROM habit_completion_entity WHERE habit_id = :id AND completion_day = :day")
+    suspend fun getHabitCompletion(id: Long, day: Long): HabitCompletionEntity?
+
+    @Query("DELETE FROM habit_schedule_entity WHERE habit_id = :id")
+    suspend fun deleteScheduleEntity(id: Long)
 }
