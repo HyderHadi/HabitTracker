@@ -1,9 +1,9 @@
 package xyz.hyderhadi.shedlha.ui.home.components
 
-import android.annotation.SuppressLint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,8 +18,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -31,38 +34,102 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import xyz.hyderhadi.shedlha.R
-import xyz.hyderhadi.shedlha.domain.model.Habit
+import xyz.hyderhadi.shedlha.domain.model.HabitHomeModel
 import xyz.hyderhadi.shedlha.ui.home.HomeScreenUiState
-import xyz.hyderhadi.shedlha.ui.home.HomeScreenViewModel
 import xyz.hyderhadi.shedlha.ui.theme.AppTypography
+import xyz.hyderhadi.shedlha.ui.theme.SHEDLHATheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.random.Random
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun HomeContent(
     modifier: Modifier = Modifier,
     uiState: HomeScreenUiState,
-    viewModel: HomeScreenViewModel,
+    onCheckChange: (Long, Boolean) -> Unit
 ) {
+
+
     Scaffold(
-        modifier = modifier
-            .fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         topBar = {
-            HomeScreenTopBar(
-                modifier = Modifier
-            )
+            HomeScreenTopBar()
         }
-    ) {
-        TodayContent(
+    ) { innerPadding ->
+        Column(
             modifier = Modifier
-                .padding(it),
-            uiState = uiState,
-            viewModel = viewModel
-        )
+                .padding(innerPadding)
+                .padding(16.dp)
+                .fillMaxSize()
+        ) {
+
+            when(uiState) {
+                is HomeScreenUiState.Success -> {
+                    val progressValue = uiState.data.count { it.isDone }.toFloat() /
+                            uiState.data.size.toFloat()
+                    val progressLabel = when {
+                        uiState.data.isEmpty() -> "Add a habit to get started!"
+                        progressValue == 0f -> "Even small steps counts."
+                        progressValue < 0.5f -> "Noice, keep the momentum going!"
+                        progressValue < 1f -> "You’re acing it. Keep it up!"
+                        else -> "Amazing—you completed all your habits today! :)"
+                    }
+                    DateAndTip(
+                        date = currentDay.format(DateTimeFormatter.ofPattern("EEEE, MMMM d")),
+                        tipOfTheDay = remember(currentDay) {
+                            tipOfTheDayList[Random(currentDay.toEpochDay()).nextInt(tipOfTheDayList.size)]
+                        }
+                    )
+                    DailyProgress(
+                        habitDoneCount = uiState.data.count { it.isDone },
+                        progress = progressValue,
+                        progressLabel = progressLabel,
+                        todayHabitTotalCount = uiState.data.size
+                    )
+
+                    TodaySectionHeading(
+                        countOfTodayHabit = uiState.data.size
+                    )
+                    LazyColumn(
+                        modifier = modifier
+                            .padding(16.dp)
+                            .fillMaxWidth()
+                            .heightIn(max = 400.dp)
+                            .weight(1f),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        items(uiState.data) { habit ->
+                            TodayHabitRow(
+                                habitHomeModel = habit,
+                                onCheckChange = {
+                                    onCheckChange(habit.id, habit.isDone)
+                                }
+                            )
+                        }
+                    }
+                    CompletionGuidance(
+                        modifier = Modifier.weight(0.2f)
+                    )
+                }
+                is HomeScreenUiState.Error -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text(
+                            text = uiState.throwable.message ?: "Something went bad"
+                        )
+                    }
+                }
+                is HomeScreenUiState.Loading -> {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        LoadingIndicator()
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -80,56 +147,6 @@ fun HomeScreenTopBar(
         Text(
             text = stringResource(R.string.home_screen_title),
             style = AppTypography.titleLarge
-        )
-    }
-}
-
-@SuppressLint("RememberReturnType")
-@RequiresApi(Build.VERSION_CODES.O)
-@Composable
-fun TodayContent(
-    modifier: Modifier = Modifier,
-    uiState: HomeScreenUiState,
-    viewModel: HomeScreenViewModel
-) {
-
-    val progressValue = uiState.todayHabits.count { it.isDone }.toFloat() /
-            uiState.todayHabits.size
-    val habitDoneCount = uiState.todayHabits.count { it.isDone }
-    val progressLabel = when {
-        uiState.todayHabits.isEmpty() -> "Add a habit to get started!"
-        progressValue == 0f -> "Even small steps counts."
-        progressValue < 0.5f -> "Noice, keep the momentum going!"
-        progressValue < 1f -> "You’re acing it. Keep it up!"
-        else -> "Amazing—you completed all your habits today! :)"
-    }
-    Column(
-        modifier = modifier
-            .padding(8.dp),
-        verticalArrangement = Arrangement.Center
-    ) {
-        DateAndTip(
-            date = currentDay.format(DateTimeFormatter.ofPattern("EEEE, MMMM d")),
-            tipOfTheDay = remember(currentDay) {
-                tipOfTheDayList[Random(currentDay.toEpochDay()).nextInt(tipOfTheDayList.size)]
-            }
-        )
-        DailyProgress(
-            habitDoneCount = habitDoneCount,
-            progress = progressValue,
-            progressLabel = progressLabel,
-            todayHabitTotalCount = uiState.todayHabits.size
-        )
-        TodaySectionHeading(
-            countOfTodayHabit = uiState.todayHabits.size
-        )
-        HabitsTodayColumn(
-            habits = uiState.todayHabits,
-            modifier = Modifier.weight(1f),
-            viewModel = viewModel
-        )
-        CompletionGuidance(
-            modifier = Modifier.weight(0.2f)
         )
     }
 }
@@ -194,7 +211,7 @@ fun DailyProgress(
                     .fillMaxWidth()
                     .padding(8.dp)
                     .height(8.dp),
-                strokeCap = StrokeCap.Square,
+                strokeCap = StrokeCap.Round,
                 trackColor = Color.Gray,
                 color = MaterialTheme.colorScheme.primaryContainer
             )
@@ -233,37 +250,12 @@ fun TodaySectionHeading(
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
-@Composable
-fun HabitsTodayColumn(
-    modifier: Modifier = Modifier,
-    habits: List<Habit>,
-    viewModel: HomeScreenViewModel
-) {
-
-    LazyColumn(
-        modifier = modifier
-            .padding(16.dp)
-            .fillMaxWidth()
-            .heightIn(max = 400.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        items(habits) { habit ->
-            TodayHabitRow(
-                habit = habit,
-                onCheckChange = {
-                    viewModel.updateHabitDoneState(habit)
-                }
-            )
-        }
-    }
-}
 
 @Composable
 fun TodayHabitRow(
     modifier: Modifier = Modifier,
-    habit: Habit,
-    onCheckChange: () -> Unit = { }
+    onCheckChange: (Long) -> Unit,
+    habitHomeModel: HabitHomeModel
 ) {
     Row(
         modifier = modifier
@@ -276,14 +268,14 @@ fun TodayHabitRow(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = habit.nameOfHabit,
+                text = habitHomeModel.habitName,
                 style = AppTypography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
             )
             Text(
-                text = "${if (habit.descriptionOfHabit.isBlank()) "" else "."} ${if (habit.isDone) "Done" else "Not done yet"}",
+                text = "${if (habitHomeModel.habitTrigger.isBlank()) "" else "${habitHomeModel.habitTrigger}."} ${if (habitHomeModel.isDone) "Done" else "Not done yet"}",
                 style = AppTypography.bodyMedium,
                 color = Color.Gray,
                 maxLines = 1,
@@ -292,9 +284,11 @@ fun TodayHabitRow(
             )
         }
         Checkbox(
-            checked = habit.isDone,
+            checked = habitHomeModel.isDone,
             onCheckedChange = {
-                onCheckChange()
+                onCheckChange(
+                    habitHomeModel.id
+                )
             },
             modifier = Modifier,
             colors = CheckboxDefaults.colors(
@@ -335,5 +329,35 @@ val tipOfTheDayList = listOf(
     "Brick by brick.",
     "Every step counts.",
     "Always reflect on your progress",
-    "50% done better than perfect"
+    "50% done better than perfect",
+    "Brick by brick."
 )
+
+@RequiresApi(Build.VERSION_CODES.O)
+@Preview(showBackground = true)
+@Composable
+private fun DefaultPreview() {
+    SHEDLHATheme {
+        HomeContent(
+            uiState = HomeScreenUiState.Success(
+                listOf(
+                    HabitHomeModel(
+                        id = 1,
+                        habitName = "Drink water",
+                        habitTrigger = "Im a trigger",
+                        isDone = false
+                    ),
+                    HabitHomeModel(
+                        id = 2,
+                        habitName = "Drink Tea",
+                        habitTrigger = "",
+                        isDone = true
+                    )
+                )
+            ),
+            onCheckChange = { _, _ ->
+
+            }
+        )
+    }
+}
