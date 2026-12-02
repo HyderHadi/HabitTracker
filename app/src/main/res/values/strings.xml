@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">SHEDLHA</string>
+    <string name="app_name">Habit Tracker</string>
     
     <string name="home_screen_title">Home</string>
     <string name="today_progress_label">Today\'s progress</string>
