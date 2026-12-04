@@ -8,14 +8,15 @@ plugins {
 android {
     namespace = "xyz.hyderhadi.shedlha"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 1
+        }
     }
 
     defaultConfig {
         applicationId = "xyz.hyderhadi.shedlha"
         minSdk = 24
-        //noinspection OldTargetApi
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
 
@@ -76,4 +77,8 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.10.2")
 
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
 }
