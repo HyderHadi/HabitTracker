@@ -30,6 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import xyz.hyderhadi.shedlha.domain.model.HabitDetailsModel
 import xyz.hyderhadi.shedlha.ui.theme.AppTypography
@@ -39,7 +41,8 @@ fun HabitEditDialog(
     modifier: Modifier = Modifier,
     onSaveClick: (Long, String, String, List<Int>) -> Unit,
     onDismissClick: () -> Unit,
-    habitDetailsModel: HabitDetailsModel?
+    habitDetailsModel: HabitDetailsModel?,
+    isHapticEnabled: Boolean
 ) {
 
     var habitName by remember { mutableStateOf(habitDetailsModel!!.name) }
@@ -47,6 +50,7 @@ fun HabitEditDialog(
     var showMultipleDays by remember { mutableStateOf(false) }
     var schedule by rememberSaveable { mutableStateOf(listOf(1,2,3,4,5,6,7)) }
     var inputError by remember { mutableStateOf(false) }
+    val hapticFeedback = LocalHapticFeedback.current
 
     AlertDialog(
         onDismissRequest = {},
@@ -185,6 +189,10 @@ fun HabitEditDialog(
                                                 (schedule + day).distinct().sorted()
                                             } else {
                                                 schedule - day
+                                            }
+                                            if(isHapticEnabled) {
+                                                hapticFeedback.performHapticFeedback(
+                                                    HapticFeedbackType.SegmentTick)
                                             }
                                         }
                                     ) {

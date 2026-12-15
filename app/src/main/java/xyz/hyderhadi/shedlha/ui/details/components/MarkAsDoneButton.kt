@@ -1,5 +1,6 @@
 package xyz.hyderhadi.shedlha.ui.details.components
 
+import android.R.attr.enabled
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
@@ -17,6 +18,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import xyz.hyderhadi.shedlha.ui.home.components.currentDay
@@ -29,8 +32,11 @@ fun MarkAsDoneButton(
     modifier: Modifier = Modifier,
     isDone: Boolean,
     onButtonClick: () -> Unit,
-    isScheduled: Boolean
+    isScheduled: Boolean,
+    isHapticEnabled: Boolean
 ) {
+
+    val hapticFeedback = LocalHapticFeedback.current
 
     Column(
         modifier = modifier
@@ -51,6 +57,11 @@ fun MarkAsDoneButton(
             Button(
                 onClick = {
                     onButtonClick()
+                    if(isHapticEnabled && isDone) {
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.Reject)
+                    } else if(isHapticEnabled) {
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()

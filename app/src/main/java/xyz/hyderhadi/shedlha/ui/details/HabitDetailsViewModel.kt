@@ -22,11 +22,13 @@ import xyz.hyderhadi.shedlha.domain.model.HabitCompletionEntity
 import xyz.hyderhadi.shedlha.domain.model.HabitDetailsModel
 import xyz.hyderhadi.shedlha.domain.model.HabitScheduleEntity
 import xyz.hyderhadi.shedlha.domain.repository.HabitRepository
+import xyz.hyderhadi.shedlha.domain.repository.SettingsRepository
 import xyz.hyderhadi.shedlha.ui.util.HabitDetails
 import java.time.LocalDate
 
 class HabitDetailsViewModel(
     private val repository: HabitRepository,
+    private val settingsRepository: SettingsRepository,
     savedStateHandle: SavedStateHandle
 ): ViewModel() {
 
@@ -36,8 +38,9 @@ class HabitDetailsViewModel(
     @RequiresApi(Build.VERSION_CODES.O)
     val uiState: StateFlow<HabitDetailsScreenUiState> = combine(
         repository.getHabitWithCompletionAndSchedule(habitId),
-        repository.getTodayCompletions(LocalDate.now().toEpochDay())
-    ) { habit, completions ->
+        repository.getTodayCompletions(LocalDate.now().toEpochDay()),
+        settingsRepository.currentSettings
+    ) { habit, completions, currentSettings ->
 
             val completionIds = completions.map { it.habitId }
 
@@ -53,7 +56,8 @@ class HabitDetailsViewModel(
                     creationDate = habit.habit.createdAt
                 ),
                 isDone = habit.habit.id in completionIds,
-                isScheduled = LocalDate.now().dayOfWeek.plus(1).value.toLong() in habit.schedule.map { schedule -> schedule.dayOfWeek }
+                isScheduled = LocalDate.now().dayOfWeek.plus(1).value.toLong() in habit.schedule.map { schedule -> schedule.dayOfWeek },
+                isHaptic = currentSettings.hapticFeedBackEnabled
             )
             HabitDetailsScreenUiState.Success(data = data) as HabitDetailsScreenUiState
         }
@@ -150,7 +154,8 @@ class HabitDetailsViewModel(
             initializer {
                 HabitDetailsViewModel(
                     savedStateHandle = createSavedStateHandle(),
-                    repository = HabitApp.appModule.habitRepository
+                    repository = HabitApp.appModule.habitRepository,
+                    settingsRepository = HabitApp.appModule.settingsRepository
                 )
             }
         }

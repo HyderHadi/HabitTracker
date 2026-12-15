@@ -85,7 +85,8 @@ internal fun HabitDetailsScreen(
                 onButtonClick = {
                     onButtonClick(currentHabit?.id, currentHabit?.isDone == true)
                 },
-                isScheduled = currentHabit?.isScheduled == true
+                isScheduled = currentHabit?.isScheduled == true,
+                isHapticEnabled = currentHabit?.isHaptic == true
             )
         }
     ) { innerPadding ->
@@ -119,7 +120,8 @@ internal fun HabitDetailsScreen(
                             showDeleteDialog = false
                             onBackClick()
                         },
-                        onDeleteDismiss = { showDeleteDialog = false }
+                        onDeleteDismiss = { showDeleteDialog = false },
+                        isHapticEnabled = uiState.data.isHaptic
                     )
                 }
                 if (showEditDialog) {
@@ -136,7 +138,8 @@ internal fun HabitDetailsScreen(
                         onDismissClick = {
                             showEditDialog = false
                         },
-                        habitDetailsModel = currentHabit
+                        habitDetailsModel = currentHabit,
+                        isHapticEnabled = uiState.data.isHaptic
                     )
                 }
             }

@@ -43,7 +43,10 @@ import xyz.hyderhadi.shedlha.ui.viewModelFactory
 @Composable
 fun HabitsScreen(
     viewModel: HabitsScreenViewModel = viewModel(factory = viewModelFactory {
-        HabitsScreenViewModel(repository = HabitApp.appModule.habitRepository)
+        HabitsScreenViewModel(
+            repository = HabitApp.appModule.habitRepository,
+            settingsRepository = HabitApp.appModule.settingsRepository
+        )
     }),
     onDetailsClick: (Long) -> Unit
 ) {
@@ -139,7 +142,8 @@ internal fun HabitsScreen(
                             onSaveClick = { name, trigger, schedule ->
                                 onSaveClick(name, trigger, schedule)
                                 showAddHabitAlertDialog = false
-                            }
+                            },
+                            isHapticEnabled = uiState.isHapticEnabled
                         )
                     }
                 }

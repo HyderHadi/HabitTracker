@@ -30,6 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import xyz.hyderhadi.shedlha.ui.theme.AppTypography
 
@@ -38,6 +40,7 @@ fun AddHabitAlertDialog(
     modifier: Modifier = Modifier,
     onSaveClick: (String, String, List<Int>) -> Unit,
     onDismissClick: () -> Unit,
+    isHapticEnabled: Boolean
 ) {
 
     var habitName by remember { mutableStateOf("") }
@@ -45,6 +48,7 @@ fun AddHabitAlertDialog(
     var showMultipleDays by remember { mutableStateOf(false) }
     var schedule by rememberSaveable { mutableStateOf(listOf(1,2,3,4,5,6,7)) }
     var inputError by remember { mutableStateOf(false) }
+    val hapticFeedback = LocalHapticFeedback.current
 
     AlertDialog(
         onDismissRequest = {},
@@ -178,6 +182,10 @@ fun AddHabitAlertDialog(
                                                 (schedule + day).distinct().sorted()
                                             } else {
                                                 schedule - day
+                                            }
+                                            if(isHapticEnabled) {
+                                                hapticFeedback.performHapticFeedback(
+                                                    HapticFeedbackType.SegmentTick)
                                             }
                                         }
                                     ) {

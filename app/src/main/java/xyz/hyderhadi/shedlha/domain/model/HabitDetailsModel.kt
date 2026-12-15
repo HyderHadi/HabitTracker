@@ -8,5 +8,6 @@ data class HabitDetailsModel(
     val completions: List<Long>,
     val streak: Int,
     val isDone: Boolean,
-    val isScheduled: Boolean
+    val isScheduled: Boolean,
+    val isHaptic: Boolean
 )

@@ -14,10 +14,12 @@ import kotlinx.coroutines.launch
 import xyz.hyderhadi.shedlha.domain.model.Habit
 import xyz.hyderhadi.shedlha.domain.model.HabitScheduleEntity
 import xyz.hyderhadi.shedlha.domain.repository.HabitRepository
+import xyz.hyderhadi.shedlha.domain.repository.SettingsRepository
 import java.time.LocalDate
 
 class HabitsScreenViewModel(
-    private val repository: HabitRepository
+    private val repository: HabitRepository,
+    private val  settingsRepository: SettingsRepository
 ): ViewModel() {
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -32,9 +34,10 @@ class HabitsScreenViewModel(
     @RequiresApi(Build.VERSION_CODES.O)
     val uiState: StateFlow<HabitsScreenUiState> = combine(
         repository.getHabitsWithSchedule(),
-        todayHabitCount
-    ) { habitWithSchedules, count ->
-        HabitsScreenUiState.Success(data = habitWithSchedules, todayHabitCount = count) as HabitsScreenUiState
+        todayHabitCount,
+        settingsRepository.currentSettings
+    ) { habitWithSchedules, count , currentSettings->
+        HabitsScreenUiState.Success(data = habitWithSchedules, todayHabitCount = count, isHapticEnabled = currentSettings.hapticFeedBackEnabled) as HabitsScreenUiState
         }
         .catch { throwable ->
             emit(HabitsScreenUiState.Error(throwable))
