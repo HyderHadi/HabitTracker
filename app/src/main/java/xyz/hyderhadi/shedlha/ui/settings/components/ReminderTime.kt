@@ -13,11 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.unit.dp
 import xyz.hyderhadi.shedlha.ui.theme.AppTypography
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
-import androidx.compose.ui.platform.LocalLocale
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
