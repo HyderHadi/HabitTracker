@@ -27,6 +27,9 @@ interface HabitsDao {
     @Delete
     suspend fun deleteHabit(habit: Habit)
 
+    @Query("DELETE FROM habits_table")
+    suspend fun deleteAllHabit()
+
     @Delete
     suspend fun deleteHabitCompletion(habitCompletionEntity: HabitCompletionEntity)
 
@@ -62,4 +65,22 @@ interface HabitsDao {
 
     @Query("DELETE FROM habit_schedule_entity WHERE habit_id = :id")
     suspend fun deleteScheduleEntity(id: Long)
+
+    @Query("""
+    SELECT COUNT(DISTINCT id)
+    FROM habits_table
+    INNER JOIN habit_schedule_entity
+        ON habits_table.id = habit_schedule_entity.habit_id
+    WHERE habit_schedule_entity.day_of_week = :todayAsNumber
+    AND NOT EXISTS (
+        SELECT 1
+        FROM habit_completion_entity
+        WHERE habit_completion_entity.habit_id = habits_table.id
+        AND habit_completion_entity.completion_day = :dayEpochDay
+    )
+    """)
+    fun getTodayUnfinishedHabitsCount(
+        dayEpochDay: Long,
+        todayAsNumber: Long
+    ): Flow<Int>
 }
