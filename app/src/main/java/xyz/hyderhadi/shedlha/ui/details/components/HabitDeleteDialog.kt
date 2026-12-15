@@ -10,6 +10,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.dp
 import xyz.hyderhadi.shedlha.ui.theme.AppTypography
 
@@ -18,8 +20,11 @@ fun HabitDeleteDialog(
     modifier: Modifier = Modifier,
     habitName: String,
     onDeleteConfirm: () -> Unit,
-    onDeleteDismiss: () -> Unit
+    onDeleteDismiss: () -> Unit,
+    isHapticEnabled: Boolean
 ) {
+
+    val hapticFeedback = LocalHapticFeedback.current
     AlertDialog(
         modifier = modifier,
         onDismissRequest = { },
@@ -27,6 +32,9 @@ fun HabitDeleteDialog(
             Button(
                 onClick = {
                     onDeleteConfirm()
+                    if(isHapticEnabled) {
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+                    }
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,
@@ -44,6 +52,9 @@ fun HabitDeleteDialog(
             TextButton(
                 onClick = {
                     onDeleteDismiss()
+                    if(isHapticEnabled) {
+                        hapticFeedback.performHapticFeedback(HapticFeedbackType.Reject)
+                    }
                 }
             ) {
                 Text(
