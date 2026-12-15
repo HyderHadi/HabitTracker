@@ -53,8 +53,8 @@ class NotificationHelper(
         )
 
         val notification = NotificationCompat.Builder(context, HABIT_CHANNEL_ID)
-            .setSmallIcon(R.drawable.outline_exercise_24)
-            .setContentTitle("Habit Tracker")
+            .setSmallIcon(R.mipmap.ic_launcher_adaptive_fore)
+            .setContentTitle("Unfinished tasks")
             .setContentText("Hey! You have unfinished tasks, check it out")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setContentIntent(pendingIntentForMainActivity)
