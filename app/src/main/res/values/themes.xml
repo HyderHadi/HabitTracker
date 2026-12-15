@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.SHEDLHA" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.SHEDLHA" parent="android:Theme.Material.Light.NoActionBar">
+
+    <item name="android:windowSplashScreenBackground">#858585</item>
+    <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+    <item name="android:windowBackground">#858585</item>
+    </style>
 </resources>
