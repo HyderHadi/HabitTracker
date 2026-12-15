@@ -15,7 +15,10 @@ import xyz.hyderhadi.shedlha.ui.viewModelFactory
 @Composable
 fun HomeScreen(
     viewModel: HomeScreenViewModel = viewModel(factory = viewModelFactory {
-        HomeScreenViewModel(repository = HabitApp.appModule.habitRepository)
+        HomeScreenViewModel(
+            repository = HabitApp.appModule.habitRepository,
+            settingsRepository = HabitApp.appModule.settingsRepository
+        )
     })
 ) {
 

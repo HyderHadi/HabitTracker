@@ -31,15 +31,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import xyz.hyderhadi.shedlha.R
 import xyz.hyderhadi.shedlha.domain.model.HabitHomeModel
 import xyz.hyderhadi.shedlha.ui.home.HomeScreenUiState
 import xyz.hyderhadi.shedlha.ui.theme.AppTypography
-import xyz.hyderhadi.shedlha.ui.theme.SHEDLHATheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import kotlin.random.Random
@@ -107,7 +107,8 @@ fun HomeContent(
                                 habitHomeModel = habit,
                                 onCheckChange = {
                                     onCheckChange(habit.id, habit.isDone)
-                                }
+                                },
+                                isHapticFeedbackEnabled = uiState.enableHaptics
                             )
                         }
                     }
@@ -254,8 +255,11 @@ fun TodaySectionHeading(
 fun TodayHabitRow(
     modifier: Modifier = Modifier,
     onCheckChange: (Long) -> Unit,
-    habitHomeModel: HabitHomeModel
+    habitHomeModel: HabitHomeModel,
+    isHapticFeedbackEnabled: Boolean
 ) {
+
+    val hapticFeedback = LocalHapticFeedback.current
     Row(
         modifier = modifier
             .padding(4.dp)
@@ -288,6 +292,11 @@ fun TodayHabitRow(
                 onCheckChange(
                     habitHomeModel.id
                 )
+                if(isHapticFeedbackEnabled && habitHomeModel.isDone) {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.ToggleOff)
+                } else if(isHapticFeedbackEnabled) {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.ToggleOn)
+                }
             },
             modifier = Modifier,
             colors = CheckboxDefaults.colors(
@@ -331,32 +340,3 @@ val tipOfTheDayList = listOf(
     "50% done better than perfect",
     "Brick by brick."
 )
-
-@RequiresApi(Build.VERSION_CODES.O)
-@Preview(showBackground = true)
-@Composable
-private fun DefaultPreview() {
-    SHEDLHATheme {
-        HomeContent(
-            uiState = HomeScreenUiState.Success(
-                listOf(
-                    HabitHomeModel(
-                        id = 1,
-                        habitName = "Drink water",
-                        habitTrigger = "Im a trigger",
-                        isDone = false
-                    ),
-                    HabitHomeModel(
-                        id = 2,
-                        habitName = "Drink Tea",
-                        habitTrigger = "",
-                        isDone = true
-                    )
-                )
-            ),
-            onCheckChange = { _, _ ->
-
-            }
-        )
-    }
-}

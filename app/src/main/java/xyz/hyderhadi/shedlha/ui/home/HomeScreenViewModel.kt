@@ -13,17 +13,21 @@ import kotlinx.coroutines.launch
 import xyz.hyderhadi.shedlha.domain.model.HabitCompletionEntity
 import xyz.hyderhadi.shedlha.domain.model.HabitHomeModel
 import xyz.hyderhadi.shedlha.domain.repository.HabitRepository
+import xyz.hyderhadi.shedlha.domain.repository.SettingsRepository
 import java.time.LocalDate
 
 @RequiresApi(Build.VERSION_CODES.O)
 class HomeScreenViewModel(
-    private val repository: HabitRepository
+    private val repository: HabitRepository,
+    settingsRepository: SettingsRepository
 ): ViewModel() {
 
     val uiState: StateFlow<HomeScreenUiState> = combine(
+        settingsRepository.currentSettings,
         repository.getTodayHabits(LocalDate.now().dayOfWeek.plus(1).value.toLong()),
         repository.getTodayCompletions(LocalDate.now().toEpochDay())
-    ) { todayHabits, completions ->
+    )
+    { settings, todayHabits, completions ->
 
         val completedId = completions.map { it.habitId }
 
@@ -35,7 +39,7 @@ class HomeScreenViewModel(
                 isDone = it.id in completedId
             )
         }
-        HomeScreenUiState.Success(data = data) as HomeScreenUiState
+        HomeScreenUiState.Success(data = data, settings.hapticFeedBackEnabled) as HomeScreenUiState
     }
         .catch { throwable ->
             emit(HomeScreenUiState.Error(throwable))
