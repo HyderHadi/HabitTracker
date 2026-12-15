@@ -60,4 +60,15 @@ class HabitOfflineRepositoryImpl(
     override suspend fun deleteScheduleEntity(id: Long) {
         habitsDao.deleteScheduleEntity(id)
     }
+
+    override suspend fun deleteAllHabit() {
+        habitsDao.deleteAllHabit()
+    }
+
+    override fun getTodayUnfinishedHabitsCount(dayEpochDay: Long, todayAsNumber: Long): Flow<Int> {
+        return habitsDao.getTodayUnfinishedHabitsCount(
+            dayEpochDay,
+            todayAsNumber
+        )
+    }
 }
