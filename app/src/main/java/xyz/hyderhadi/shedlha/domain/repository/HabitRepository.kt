@@ -33,4 +33,8 @@ interface HabitRepository {
     suspend fun getHabitCompletion(id: Long, day: Long): HabitCompletionEntity?
 
     suspend fun deleteScheduleEntity(id: Long)
+
+    suspend fun deleteAllHabit()
+
+    fun getTodayUnfinishedHabitsCount(dayEpochDay: Long, todayAsNumber: Long): Flow<Int>
 }
