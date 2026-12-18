@@ -84,4 +84,10 @@ dependencies {
     implementation("androidx.datastore:datastore-preferences:1.3.0")
 
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+
+    testImplementation("com.google.truth:truth:1.4.4")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
+    androidTestImplementation("app.cash.turbine:turbine:1.2.0")
 }
