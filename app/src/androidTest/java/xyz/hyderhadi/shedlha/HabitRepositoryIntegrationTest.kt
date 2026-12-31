@@ -16,7 +16,6 @@ import xyz.hyderhadi.shedlha.domain.model.Habit
 import java.time.LocalDate
 import kotlin.jvm.java
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import xyz.hyderhadi.shedlha.domain.model.HabitCompletionEntity
 import xyz.hyderhadi.shedlha.domain.model.HabitScheduleEntity
@@ -83,7 +82,7 @@ class HabitRepositoryIntegrationTest {
         val habit = createTestHabit()
         val habitScheduleEntity = createTestHabitSchedule(
             id = 1L,
-            dayOfWeek = 6L // for friday (days starting from sunday [1 to 7 being saturday])
+            dayOfWeek = LocalDate.now().dayOfWeek.value.toLong() %7 + 1 // to start form Sunday as number 1
         )
 
         repositoryImpl.upsertHabit(habit)
