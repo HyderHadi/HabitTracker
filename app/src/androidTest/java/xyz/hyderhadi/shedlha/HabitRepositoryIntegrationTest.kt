@@ -7,18 +7,17 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import xyz.hyderhadi.shedlha.data.data_source.HabitsDatabase
 import xyz.hyderhadi.shedlha.data.repository.HabitOfflineRepositoryImpl
 import xyz.hyderhadi.shedlha.domain.model.Habit
-import java.time.LocalDate
-import kotlin.jvm.java
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import xyz.hyderhadi.shedlha.domain.model.HabitCompletionEntity
 import xyz.hyderhadi.shedlha.domain.model.HabitScheduleEntity
+import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class HabitRepositoryIntegrationTest {

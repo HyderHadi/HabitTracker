@@ -1,14 +1,12 @@
 package xyz.hyderhadi.shedlha
 
 import androidx.lifecycle.SavedStateHandle
-import androidx.navigation.toRoute
 import app.cash.turbine.test
 import junit.framework.TestCase.assertEquals
 import junit.framework.TestCase.assertNull
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import org.checkerframework.checker.units.qual.A
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -17,8 +15,6 @@ import org.robolectric.RobolectricTestRunner
 import xyz.hyderhadi.shedlha.domain.model.Habit
 import xyz.hyderhadi.shedlha.ui.details.HabitDetailsScreenUiState
 import xyz.hyderhadi.shedlha.ui.details.HabitDetailsViewModel
-import xyz.hyderhadi.shedlha.ui.habits.HabitsScreenUiState
-import xyz.hyderhadi.shedlha.ui.util.HabitDetails
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)

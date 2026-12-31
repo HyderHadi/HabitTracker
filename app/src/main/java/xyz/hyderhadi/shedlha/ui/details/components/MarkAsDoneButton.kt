@@ -1,6 +1,5 @@
 package xyz.hyderhadi.shedlha.ui.details.components
 
-import android.R.attr.enabled
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Arrangement
