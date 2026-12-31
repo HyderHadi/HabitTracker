@@ -7,6 +7,7 @@ import xyz.hyderhadi.shedlha.data.repository.HabitOfflineRepositoryImpl
 import xyz.hyderhadi.shedlha.data.repository.SettingsScreenRepositoryImpl
 import xyz.hyderhadi.shedlha.data.repository.settingsDataStore
 import xyz.hyderhadi.shedlha.domain.notification.DailyReminderScheduler
+import xyz.hyderhadi.shedlha.domain.notification.DailyReminderSchedulerImpl
 import xyz.hyderhadi.shedlha.domain.repository.HabitRepository
 import xyz.hyderhadi.shedlha.domain.repository.SettingsRepository
 
@@ -37,6 +38,6 @@ class AppModuleImpl(
     }
 
     override val dailyReminderScheduler: DailyReminderScheduler by lazy {
-        DailyReminderScheduler(context)
+        DailyReminderSchedulerImpl(context)
     }
 }

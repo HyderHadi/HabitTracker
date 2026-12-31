@@ -10,14 +10,19 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.util.concurrent.TimeUnit
 
-class DailyReminderScheduler(
+interface DailyReminderScheduler {
+    fun scheduleDailyReminder(hour: Int, minute: Int)
+    fun deleteReminder()
+}
+
+class DailyReminderSchedulerImpl(
     private val context: Context
-) {
+): DailyReminderScheduler {
 
     private val scheduleWorkManager = WorkManager.getInstance(context)
 
     @RequiresApi(Build.VERSION_CODES.O)
-    fun scheduleDailyReminder(
+    override fun scheduleDailyReminder(
         hour: Int,
         minute: Int
     ) {
@@ -43,7 +48,7 @@ class DailyReminderScheduler(
         )
     }
 
-    fun deleteReminder() {
+    override fun deleteReminder() {
         scheduleWorkManager.cancelUniqueWork("daily_unfinished_habits_reminder")
     }
 }
